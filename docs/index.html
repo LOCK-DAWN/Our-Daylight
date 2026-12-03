@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Daylight</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a1410;--ink:#fbf3e2;--gold:#e8c872;--rose:#f3c9cf;--card:#2a211a;--mut:#c9b99a;--line:rgba(232,200,114,.25);color-scheme:dark}
+@media (prefers-color-scheme:light){:root{}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+.serif{font-family:'Cormorant Garamond',Georgia,serif}.script{font-family:'Great Vibes',cursive}
+#intro,#end{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,#4a3720 0%,#1a1410 70%);transition:opacity 1.4s}
+#intro h1{font-size:clamp(2.4rem,8vw,5rem);color:var(--gold);font-weight:400;animation:rise 2s both}
+#intro .kicker{letter-spacing:.4em;font-size:.7rem;color:var(--rose);text-transform:uppercase;margin-bottom:18px}
+#intro p,#end p{font-size:clamp(1.1rem,3vw,1.6rem);max-width:640px;margin:20px auto 34px;line-height:1.5;font-style:italic;animation:rise 2s .8s both}
+.btn{background:transparent;border:1px solid var(--gold);color:var(--gold);padding:14px 34px;border-radius:40px;font:500 .95rem Inter;letter-spacing:.08em;cursor:pointer;transition:.4s}
+.btn:hover{background:var(--gold);color:#1a1410;box-shadow:0 0 30px rgba(232,200,114,.4)}
+.btn.sm{padding:7px 14px;font-size:.78rem;letter-spacing:0}.btn.red{border-color:#e08a8a;color:#e08a8a}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+canvas#sparks{position:fixed;inset:0;z-index:1;pointer-events:none}
+#stage{position:fixed;inset:0;z-index:2}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity 2s ease}
+.slide.on{opacity:1}
+.slide .bg{position:absolute;inset:-5%;background-size:cover;background-position:center;filter:blur(36px) brightness(.45)}
+.slide video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3vh 3vw}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:3vh 3vw}
+.slide.on img{animation:kb var(--d,8s) ease-out both}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06) translate(var(--tx,0),var(--ty,0))}}
+#vig{position:fixed;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(10,6,2,.65)),linear-gradient(transparent 70%,rgba(10,6,2,.5))}
+#msgs{position:fixed;inset:0;z-index:4;pointer-events:none}
+.msg{position:absolute;max-width:min(80vw,760px);text-align:center;text-shadow:0 2px 18px rgba(0,0,0,.85);opacity:0;line-height:1.35;padding:10px}
+.msg.show{opacity:1}
+.msg.fade{transition:opacity 1.8s}
+.msg.rise{transform:translateY(20px);transition:opacity 1.8s,transform 1.8s}.msg.rise.show{transform:none}
+.msg.zoom{transform:scale(.92);transition:opacity 1.8s,transform 2.4s}.msg.zoom.show{transform:none}
+.p-top{top:9%;left:50%;translate:-50% 0}.p-center{top:50%;left:50%;translate:-50% -50%}.p-bottom{bottom:13%;left:50%;translate:-50% 0}
+.p-left{top:50%;left:5%;translate:0 -50%;text-align:left}.p-right{top:50%;right:5%;translate:0 -50%;text-align:right}
+#ui{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px calc(14px + env(safe-area-inset-bottom,0px));transition:opacity .6s;background:linear-gradient(transparent,rgba(10,6,2,.7))}
+#ui.hide{opacity:0}
+.grp{display:flex;align-items:center;gap:8px}
+.ib{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:rgba(26,20,16,.55);color:var(--gold);cursor:pointer;font-size:1rem;backdrop-filter:blur(6px)}
+.ib:hover{border-color:var(--gold)}
+#eq{display:flex;gap:2px;align-items:flex-end;height:16px}#eq i{width:3px;background:var(--gold);height:4px;border-radius:2px}
+#eq.on i{animation:eq 1s infinite ease-in-out}#eq i:nth-child(2){animation-delay:.2s}#eq i:nth-child(3){animation-delay:.5s}#eq i:nth-child(4){animation-delay:.1s}
+@keyframes eq{50%{height:16px}}
+input[type=range]{accent-color:var(--gold);width:80px}
+#top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;padding:calc(14px + env(safe-area-inset-top,0px)) 18px;transition:opacity .6s;pointer-events:none}
+#top>*{pointer-events:auto}#top.hide{opacity:0}
+#ttl{font-size:1.9rem;color:var(--gold)}#cnt{font-size:.75rem;color:var(--mut);letter-spacing:.2em}
+#adm{position:fixed;inset:0;z-index:50;background:#15100c;overflow:auto;display:none;padding:calc(20px + env(safe-area-inset-top,0px)) 20px 60px}
+#adm.open{display:block}
+#adm .wrap{max-width:980px;margin:auto}
+#adm h2{font-weight:400;color:var(--gold);margin:28px 0 12px;font-size:1.7rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+label{font-size:.78rem;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+input,select,textarea{background:#120d09;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 10px;font:inherit;font-size:.9rem}
+textarea{width:100%;min-height:70px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{background:#120d09;border:2px solid transparent;border-radius:10px;padding:6px;font-size:.72rem}
+.ph.sel{border-color:var(--gold)}.ph.off{opacity:.45}
+.ph img,.ph video{width:100%;height:100px;object-fit:cover;border-radius:6px;cursor:pointer;display:block}
+.ph .row{margin:6px 0 0;gap:4px}
+.badge{background:var(--gold);color:#1a1410;border-radius:10px;padding:1px 7px;font-size:.68rem}
+#toast{position:fixed;top:16px;left:50%;translate:-50% 0;background:var(--gold);color:#1a1410;padding:9px 18px;border-radius:20px;z-index:99;font-size:.85rem;display:none}
+#loadmsg{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:#1a1410;color:var(--gold);font-size:1.4rem}
+</style></head><body>
+<div id="loadmsg" class="script">Our Daylight…</div>
+<canvas id="sparks"></canvas>
+<div id="stage"></div><div id="vig"></div><div id="msgs"></div>
+<div id="top" class="hide"><div><div id="ttl" class="script"></div><div id="cnt"></div></div><div class="grp"><button class="btn sm" id="admBtn" style="display:none">Painel ✦</button></div></div>
+<div id="ui" class="hide">
+ <div class="grp"><button class="ib" id="mus" title="Música">♪</button><div id="eq"><i></i><i></i><i></i><i></i></div><input type="range" id="vol" min="0" max="1" step=".05" value=".6" aria-label="Volume"></div>
+ <div class="grp"><button class="ib" id="prev">‹</button><button class="ib" id="pp">❚❚</button><button class="ib" id="next">›</button></div>
+ <div class="grp"><button class="ib" id="fs" title="Tela cheia">⛶</button></div>
+</div>
+<div id="intro"><div class="kicker">Our Daylight</div><h1 class="script" id="i1">Para a minha pessoa favorita...</h1><p class="serif" id="i2">Existem momentos que eu gostaria de viver mil vezes. Alguns deles estão aqui.</p><button class="btn" id="start">Começar nossa história ♥</button><a id="login" href="#" style="position:fixed;z-index:40;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:18px;color:var(--mut);font-size:.72rem;opacity:.5;text-decoration:none">✦ admin</a><div id="empty" style="margin-top:20px;color:var(--mut);font-size:.85rem;display:none"></div></div>
+<div id="end" style="opacity:0;pointer-events:none;display:none"><h1 class="script" style="color:var(--gold);font-size:clamp(2rem,6vw,3.5rem);font-weight:400">Com todo o meu amor</h1><p class="serif" id="endTxt"></p></div>
+<audio id="aud" loop preload="auto"></audio>
+<div id="toast"></div>
+<div id="adm"><div class="wrap" id="admc"></div></div>
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='on')for(const[ev,f]of Object.entries(v))e.addEventListener(ev,f);else if(x==='cls')e.className=v;else if(x in e&&x!=='style'&&x!=='list')e[x]=v;else e.setAttribute(x,v)}k.flat().forEach(c=>e.append(c?.nodeType?c:document.createTextNode(c??'')));return e};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const PHRASES=["Se eu pudesse escolher novamente, ainda escolheria você.","Entre tantos caminhos, o meu favorito sempre será aquele que me leva até você.","Você transformou momentos comuns nas minhas lembranças favoritas.","Não preciso de um mundo perfeito, só de uma vida na qual você esteja presente.","Se existe um lugar onde quero ficar para sempre, é ao seu lado.","Com você, até o silêncio parece uma conversa que eu quero continuar.","Acho que já estávamos ligados por um fio invisível muito antes de nos encontrarmos.","Você chegou e a minha vida inteira passou a ter mais luz.","Contigo, cada dia comum ganha cor de amanhecer.","Eu não sabia que podia sentir tanta paz até aprender o seu abraço.","Os pequenos gestos seus são os meus maiores encantos.","Nós dois somos a história que eu mais gosto de contar.","Eu te escolheria em qualquer versão do tempo.","Você é o meu lugar seguro, a minha melhor notícia, o meu dia mais claro.","Que sorte a minha ter encontrado você bem a tempo.","Do jeito mais simples e verdadeiro: eu sou feliz com você.","Há coisas que só fazem sentido quando você está por perto.","Você é a minha favorita em todas as palavras que sei dizer.","Se o amor tem uma cor, a minha é a luz que você deixa onde passa.","Quero tantos capítulos com você que nenhum álbum vai dar conta.","Eu te encontrei e, de repente, o futuro virou a parte que eu mais espero.","Teu sorriso é o meu amanhecer particular.","Foi te vendo rir que aprendi o que é felicidade sem esforço.","Nada me parece impossível quando a sua mão está na minha."];
+const DEF={title:'Our Daylight',interval:8,auto:true,order:'manual',closing:'De todas as histórias que a vida poderia me proporcionar, a minha favorita é aquela que estou construindo com você. E se depender de mim, ainda teremos milhares de fotografias, lembranças e capítulos pela frente. Eu te amo!',music:'',dates:[],intro1:'Para a minha pessoa favorita...',intro2:'Existem momentos que eu gostaria de viver mil vezes. Alguns deles estão aqui.'};
+let db,assets,isOwner=false,cfg={...DEF},photos=[],msgs=[],ready=false,started=false;
+let BLOB='/_blob/',STATIC=false;
+const photoUrl=p=>BLOB+p.asset;
+// ---------- data ----------
+function applyCfg(){document.title=cfg.title;$('#ttl').textContent=cfg.title;$('#i1').textContent=cfg.intro1;$('#i2').textContent=cfg.intro2;$('#endTxt').textContent=cfg.closing;
+ const a=$('#aud');if(cfg.music){const s=BLOB+cfg.music;if(!a.src.endsWith(s))a.src=s}else a.removeAttribute('src');$('#mus').style.opacity=cfg.music?1:.35}
+function visible(){let l=photos.filter(p=>!p.hidden);return l.sort((a,b)=>(a.album||'').localeCompare(b.album||'')||(a.pos||0)-(b.pos||0))}
+async function boot(){
+ isOwner=await API.me();
+ try{await API.load();db=API.db;assets=API.assets}catch(e){console.error(e)}
+ $('#loadmsg').remove();
+ if(!db){$('#empty').style.display='block';$('#empty').textContent='Não foi possível carregar o álbum. Tente recarregar a página.';return}
+ db.doc('config/main').onSnapshot(s=>{cfg={...DEF,...(s.data()||{})};applyCfg();if(admOpen)renderAdmin()},e=>console.error(e));
+ db.collection('photos').onSnapshot(q=>{photos=q.docs.map(d=>({id:d.id,...d.data()}));onData()},e=>console.error(e));
+ db.collection('messages').onSnapshot(q=>{msgs=q.docs.map(d=>({id:d.id,...d.data()}));if(admOpen)renderAdmin()},e=>console.error(e));
+ if(isOwner)$('#admBtn').style.display='';
+}
+function onData(){const n=visible().length;const e=$('#empty');if(!n){e.style.display='block';e.textContent=isOwner?'Ainda não há fotos. Abra o painel (⚙ no canto) para adicionar.':'O álbum ainda está sendo preparado ♥';if(isOwner){$('#start').textContent='Abrir painel';}}else e.style.display='none';
+ if(admOpen)renderAdmin();ready=true}
+// ---------- slideshow ----------
+let idx=-1,paused=false,timer=null,usedPh=[],cur=null,playlist=[],played=0;
+function nextPhrase(){if(!usedPh.length||usedPh.length>=PHRASES.length)usedPh=[];let i;do{i=Math.floor(Math.random()*PHRASES.length)}while(usedPh.includes(i));usedPh.push(i);return PHRASES[i]}
+function show(i){
+ playlist=visible();if(!playlist.length)return;
+ idx=(i+playlist.length)%playlist.length;const p=playlist[idx];
+ const st=$('#stage');const old=st.querySelector('.slide.on');
+ const s=h('div',{cls:'slide'});const dur=(p.duration||cfg.interval||8);s.style.setProperty('--d',(dur+3)+'s');
+ s.style.setProperty('--tx',((Math.random()-.5)*2)+'%');s.style.setProperty('--ty',((Math.random()-.5)*2)+'%');
+ const url=photoUrl(p);const isV=p.type==='video';s.append(h('div',{cls:'bg',style:isV?'background:radial-gradient(#2a211a,#0d0a07);filter:none':`background-image:url(${url})`}));
+ const im=isV?h('video',{src:url,muted:!p.sound,playsInline:true,autoplay:true,preload:'auto'}):h('img',{src:url,alt:'',decoding:'async'});
+ const go=()=>{st.append(s);requestAnimationFrame(()=>requestAnimationFrame(()=>{s.classList.add('on');old?.classList.remove('on');setTimeout(()=>old?.remove(),2200)}))};
+ let done=false;const fin=()=>{if(done)return;done=true;go()};im[isV?'onloadeddata':'onload']=fin;im.onerror=()=>{fin()};setTimeout(fin,4000);s.append(im);
+ $('#cnt').textContent=`${idx+1} / ${playlist.length}`+(p.album?` · ${p.album}`:'');
+ showMsgs(p);preload(idx+1);
+ clearTimeout(timer);restoreMusic();
+ if(isV){if(p.sound)duckMusic();const vt=()=>{clearTimeout(timer);if(!paused)timer=setTimeout(advance,((p.duration>0?p.duration:(im.duration||dur))*1000)+800)};im.onloadedmetadata=vt;im.onerror=vt;im.addEventListener('ended',()=>{if(!p.duration&&!paused){clearTimeout(timer);advance()}})}
+ else if(!paused)timer=setTimeout(advance,dur*1000+1500);
+}
+let savedVol=null;
+function duckMusic(){const a=$('#aud');if(!a.paused){savedVol=a.volume;a.volume=Math.min(a.volume,.05)}}
+function restoreMusic(){const a=$('#aud');if(savedVol!==null){a.volume=savedVol;savedVol=null}}
+function preload(i){const p=playlist[(i)%playlist.length];if(p&&p.type!=='video')new Image().src=photoUrl(p)}
+function advance(){if(idx>=playlist.length-1){played++;if(cfg.closing&&played%1===0){return showEnd()}}show(idx+1)}
+function showEnd(){restoreMusic();const e=$('#end');e.style.display='flex';requestAnimationFrame(()=>{e.style.opacity=1});clearTimeout(timer);timer=setTimeout(()=>{e.style.opacity=0;setTimeout(()=>{e.style.display='none';show(0)},1400)},12000)}
+function showMsgs(p){const box=$('#msgs');box.innerHTML='';
+ let list=msgs.filter(m=>m.photo===p.id);
+ if(!list.length&&cfg.auto!==false)list=[{text:nextPhrase(),pos:'bottom',size:2,font:'serif',color:'#fbf3e2',anim:'fade',delay:2,auto:true}];
+ list.forEach(m=>{const f={serif:"'Cormorant Garamond',serif",script:"'Great Vibes',cursive",sans:'Inter,sans-serif'}[m.font]||"'Cormorant Garamond',serif";
+  const e=h('div',{cls:`msg ${m.anim||'fade'} p-${m.pos||'bottom'}`});e.textContent=m.text;
+  e.style.cssText+=`;font-family:${f};font-size:clamp(1.1rem,${(m.size||2)*1.6}vw + .6rem,${(m.size||2)*1.5+1}rem);color:${/^#[0-9a-f]{3,8}$/i.test(m.color)?m.color:'#fbf3e2'};font-style:${m.font==='script'?'normal':'italic'}`;
+  box.append(e);setTimeout(()=>e.classList.add('show'),(m.delay??1)*1000+100)})}
+// ---------- controls ----------
+$('#start').onclick=()=>{
+ if(!visible().length){if(isOwner)openAdmin();return}
+ started=true;$('#login').style.display='none';$('#intro').style.opacity=0;setTimeout(()=>$('#intro').remove(),1500);
+ $('#ui').classList.remove('hide');$('#top').classList.remove('hide');
+ const a=$('#aud');a.volume=+$('#vol').value;if(cfg.music)a.play().then(()=>$('#eq').classList.add('on')).catch(()=>{});
+ show(0);idleBump();
+};
+$('#next').onclick=()=>{clearTimeout(timer);show(idx+1)};
+$('#prev').onclick=()=>{clearTimeout(timer);show(idx-1)};
+$('#pp').onclick=()=>{paused=!paused;document.querySelector('.slide.on video')?.[paused?'pause':'play']?.();$('#pp').textContent=paused?'▶':'❚❚';clearTimeout(timer);if(!paused)timer=setTimeout(advance,1500)};
+$('#mus').onclick=()=>{const a=$('#aud');if(!cfg.music)return toast('Nenhuma música configurada');if(a.paused){a.play();$('#eq').classList.add('on')}else{a.pause();$('#eq').classList.remove('on')}};
+$('#vol').oninput=e=>$('#aud').volume=+e.target.value;
+$('#fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()};
+document.addEventListener('keydown',e=>{if(!started||admOpen)return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click();if(e.key===' '){e.preventDefault();$('#pp').click()}});
+let idleT;function idleBump(){$('#ui').classList.remove('hide');$('#top').classList.remove('hide');clearTimeout(idleT);idleT=setTimeout(()=>{$('#ui').classList.add('hide');$('#top').classList.add('hide')},4000)}
+['mousemove','touchstart','click'].forEach(ev=>addEventListener(ev,()=>started&&idleBump(),{passive:true}));
+let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});addEventListener('touchend',e=>{if(!started||admOpen)return;const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60)(d<0?$('#next'):$('#prev')).click()},{passive:true});
+// ---------- sparkles ----------
+(function(){const c=$('#sparks'),x=c.getContext('2d');let W,H,P=[];const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);
+ for(let i=0;i<45;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,v:Math.random()*.15+.03,a:Math.random()*6.28});
+ const matchReduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ (function f(){x.clearRect(0,0,W,H);P.forEach(p=>{p.y-=p.v;p.a+=.02;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}x.globalAlpha=.25+.35*Math.sin(p.a)**2;x.fillStyle='#f6dd9a';x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});if(!matchReduce)requestAnimationFrame(f)})()})();
+// ---------- admin ----------
+let admOpen=false,selPhoto=null;
+const openAdmin=()=>{admOpen=true;$('#adm').classList.add('open');renderAdmin()};
+$('#admBtn').onclick=openAdmin;
+async function save(fn,ok='Salvo ✓'){try{await fn();toast(ok)}catch(e){console.error(e);toast('Erro ao salvar: '+(e.message||e.code||e))}}
+const setCfg=patch=>save(()=>db.doc('config/main').set({...cfg,...patch}));
+function resize(file){return new Promise(res=>{if(!/^image\/(jpe?g|png|webp)/.test(file.type))return res(file);const im=new Image();const u=URL.createObjectURL(file);im.onload=()=>{const m=2200,k=Math.min(1,m/Math.max(im.width,im.height));if(k===1&&file.size<1.5e6){URL.revokeObjectURL(u);return res(file)}const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||file),'image/jpeg',.86)};im.onerror=()=>res(file);im.src=u})}
+async function importFiles(files,album){
+ const imgs=[...files].filter(f=>/^(image|video)\//.test(f.type));if(!imgs.length)return toast('Nenhuma foto ou vídeo encontrado');
+ let n=0,fail=0,base=Math.max(0,...photos.map(p=>p.pos||0))+1;
+ const bar=$('#prog');
+ for(const f of imgs.sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,undefined,{numeric:true}))){
+  try{bar.textContent=`Enviando ${++n}/${imgs.length}…`;const b=await resize(f);const r=await assets.upload(b);
+   const alb=album||(f.webkitRelativePath?f.webkitRelativePath.split('/').slice(-2,-1)[0]:'');
+   await db.collection('photos').doc('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({asset:r.id,type:f.type.startsWith('video/')?'video':'image',name:f.name,album:alb||'',pos:base++,duration:0,hidden:false})}
+  catch(e){fail++;console.error(e)}}
+ bar.textContent='';toast(`${imgs.length-fail} foto(s) importadas`+(fail?`, ${fail} falharam`:''));
+}
+const thumb=(p,x={})=>p.type==='video'?h('video',{src:photoUrl(p)+'#t=0.5',muted:true,preload:'metadata',playsInline:true,...x}):h('img',{src:photoUrl(p),loading:'lazy',...x});
+function renderAdmin(){
+ const root=$('#admc');const keepScroll=$('#adm').scrollTop;root.innerHTML='';
+ const list=[...photos].sort((a,b)=>(a.pos||0)-(b.pos||0));
+ const albums=[...new Set(photos.map(p=>p.album).filter(Boolean))];
+ const fileIn=h('input',{type:'file',accept:'image/*,video/*',multiple:true,style:'display:none',on:{change:e=>importFiles(e.target.files,$('#albIn').value.trim())}});
+ const dirIn=h('input',{type:'file',multiple:true,style:'display:none',on:{change:e=>importFiles(e.target.files,$('#albIn').value.trim())}});dirIn.setAttribute('webkitdirectory','');
+ const audIn=h('input',{type:'file',accept:'audio/*',style:'display:none',on:{change:async e=>{const f=e.target.files[0];if(!f)return;toast('Enviando música…');try{const r=await assets.upload(f);await setCfg({music:r.id})}catch(x){toast('Erro: '+(x.message||x.code))}}}});
+ root.append(h('div',{cls:'row',style:'justify-content:space-between'},h('h1',{cls:'script',style:'color:var(--gold);font-weight:400;font-size:2.4rem'},'Painel · '+cfg.title),h('button',{cls:'btn sm',on:{click:()=>{admOpen=false;$('#adm').classList.remove('open')}}},'Fechar ✕'),h('button',{cls:'btn sm red',on:{click:async()=>{await fetch('/api/logout',{method:'POST'});location.reload()}}},'Sair')));
+ // photos
+ root.append(h('h2',{cls:'serif'},'Fotografias'),h('div',{cls:'card'},
+  h('div',{cls:'row'},h('label',{},'Álbum (opcional)',h('input',{id:'albIn',list:'albs',placeholder:'ex.: Viagem 2025'})),h('datalist',{id:'albs'},albums.map(a=>h('option',{value:a}))),
+   h('button',{cls:'btn sm',on:{click:()=>fileIn.click()}},'+ Fotos e vídeos'),h('button',{cls:'btn sm',on:{click:()=>dirIn.click()}},'+ Pasta inteira'),fileIn,dirIn),
+  h('div',{id:'prog',style:'color:var(--gold);font-size:.85rem'}),
+  h('div',{style:'font-size:.78rem;color:var(--mut)'},`${list.length} foto(s) · ${list.filter(p=>!p.hidden).length} visíveis. Fotos grandes são otimizadas automaticamente; vídeos (MP4 ou WebM, até 300 MB) são enviados como estão. Em celulares, a opção de pasta pode não existir: use “+ Fotos”.`)));
+ const g=h('div',{cls:'grid'});
+ list.forEach((p,i)=>{const msgN=msgs.filter(m=>m.photo===p.id).length;
+  g.append(h('div',{cls:'ph'+(selPhoto===p.id?' sel':'')+(p.hidden?' off':'')},
+   thumb(p,{on:{click:()=>{selPhoto=p.id;renderAdmin();$('#msgcard')?.scrollIntoView({behavior:'smooth'})}}}),
+   h('div',{style:'margin-top:4px'},`#${i+1} `,p.type==='video'?h('label',{style:'display:inline-flex;flex-direction:row;gap:3px;align-items:center',title:'Tocar o som do vídeo (a música abaixa)'},h('input',{type:'checkbox',checked:!!p.sound,on:{change:e=>save(()=>db.doc('photos/'+p.id).update({sound:e.target.checked}))}}),'🎬🔊'):'',p.album?h('span',{style:'color:var(--rose)'},p.album+' '):'',msgN?h('span',{cls:'badge'},'✎'+msgN):''),
+   h('div',{cls:'row'},
+    h('button',{cls:'btn sm',title:'Subir',on:{click:()=>swap(list,i,i-1)}},'↑'),h('button',{cls:'btn sm',title:'Descer',on:{click:()=>swap(list,i,i+1)}},'↓'),
+    h('button',{cls:'btn sm',title:p.hidden?'Mostrar':'Ocultar',on:{click:()=>save(()=>db.doc('photos/'+p.id).update({hidden:!p.hidden}))}},p.hidden?'👁‍🗨':'👁'),
+    h('button',{cls:'btn sm red',title:'Excluir',on:{click:()=>delPhoto(p)}},'✕')),
+   h('div',{cls:'row'},h('input',{value:p.album||'',placeholder:'álbum',style:'width:70px;padding:4px',list:'albs',on:{change:e=>save(()=>db.doc('photos/'+p.id).update({album:e.target.value.trim()}))}}),
+    h('input',{type:'number',min:0,value:p.duration||'',placeholder:'s',title:'Segundos (vazio = padrão)',style:'width:50px;padding:4px',on:{change:e=>save(()=>db.doc('photos/'+p.id).update({duration:+e.target.value||0}))}})))
+ )});root.append(g);
+ // messages
+ const sp=photos.find(p=>p.id===selPhoto);
+ const mc=h('div',{cls:'card',id:'msgcard'});root.append(h('h2',{cls:'serif'},'Mensagens da foto'),mc);
+ if(!sp)mc.append('Clique em uma foto acima para escrever mensagens exclusivas para ela. Elas têm prioridade sobre as frases automáticas.');
+ else{mc.append(thumb(sp,{style:'height:90px;border-radius:8px;margin-bottom:8px'}));
+  msgs.filter(m=>m.photo===sp.id).forEach(m=>mc.append(msgEditor(m)));
+  mc.append(h('button',{cls:'btn sm',on:{click:()=>save(()=>db.doc('messages/m'+Date.now().toString(36)).set({photo:sp.id,text:'Escreva aqui…',pos:'bottom',size:2,font:'serif',color:'#fbf3e2',anim:'fade',delay:2}))}},'+ Nova mensagem'))}
+ // settings
+ const S=(k,l,t='text',x={})=>h('label',{},l,h('input',{type:t,value:cfg[k]??'',...x,on:{change:e=>setCfg({[k]:t==='number'?+e.target.value:e.target.value})}}));
+ const dates=h('div');(cfg.dates||[]).forEach((d,i)=>dates.append(h('div',{cls:'row'},h('input',{type:'date',value:d.date,on:{change:e=>upDate(i,{date:e.target.value})}}),h('input',{value:d.label,placeholder:'ex.: Nosso primeiro encontro',on:{change:e=>upDate(i,{label:e.target.value})}}),h('button',{cls:'btn sm red',on:{click:()=>setCfg({dates:cfg.dates.filter((_,j)=>j!==i)})}},'✕'))));
+ root.append(h('h2',{cls:'serif'},'Configurações'),h('div',{cls:'card'},
+  h('div',{cls:'row'},S('title','Título do site'),S('interval','Intervalo padrão (s)','number',{min:3,max:60}),
+   h('label',{},'Frases automáticas',h('select',{on:{change:e=>setCfg({auto:e.target.value==='1'})}},h('option',{value:1,selected:cfg.auto!==false},'Ativadas'),h('option',{value:0,selected:cfg.auto===false},'Desativadas')))),
+  h('div',{cls:'row'},S('intro1','Título da abertura',undefined,{style:'min-width:260px'}),S('intro2','Texto da abertura',undefined,{style:'min-width:320px'})),
+  h('label',{},'Mensagem de encerramento',h('textarea',{value:cfg.closing,on:{change:e=>setCfg({closing:e.target.value})}})),
+  h('div',{cls:'row'},h('span',{},'Música: '+(cfg.music?'definida ✓':'nenhuma')),h('button',{cls:'btn sm',on:{click:()=>audIn.click()}},'Enviar arquivo de áudio'),audIn,cfg.music&&h('button',{cls:'btn sm red',on:{click:()=>setCfg({music:''})}},'Remover')),
+  h('div',{style:'font-size:.75rem;color:var(--mut)'},'Envie um arquivo de áudio que você tenha o direito de usar (ex.: uma compra sua). Não incluímos músicas protegidas.'),
+  h('h3',{cls:'serif',style:'margin-top:14px;color:var(--gold)'},'Datas especiais'),dates,h('button',{cls:'btn sm',on:{click:()=>setCfg({dates:[...(cfg.dates||[]),{date:'',label:''}]})}},'+ Data')));
+ $('#adm').scrollTop=keepScroll;
+}
+function upDate(i,patch){const d=[...(cfg.dates||[])];d[i]={...d[i],...patch};setCfg({dates:d})}
+function msgEditor(m){const U=p=>save(()=>db.doc('messages/'+m.id).update(p),'Mensagem salva ✓');
+ const sel=(k,opts)=>h('select',{on:{change:e=>U({[k]:e.target.value})}},Object.entries(opts).map(([v,l])=>h('option',{value:v,selected:m[k]===v},l)));
+ return h('div',{style:'border-top:1px solid var(--line);padding-top:10px;margin-top:10px'},
+  h('textarea',{value:m.text,on:{change:e=>U({text:e.target.value})}}),
+  h('div',{cls:'row'},
+   h('label',{},'Posição',sel('pos',{top:'Topo',center:'Centro',bottom:'Base',left:'Esquerda',right:'Direita'})),
+   h('label',{},'Fonte',sel('font',{serif:'Serifada',script:'Manuscrita',sans:'Moderna'})),
+   h('label',{},'Animação',sel('anim',{fade:'Surgir',rise:'Subir',zoom:'Aproximar'})),
+   h('label',{},'Tamanho',h('input',{type:'number',min:1,max:5,step:.5,value:m.size||2,style:'width:64px',on:{change:e=>U({size:+e.target.value})}})),
+   h('label',{},'Cor',h('input',{type:'color',value:m.color||'#fbf3e2',on:{change:e=>U({color:e.target.value})}})),
+   h('label',{},'Aparece após (s)',h('input',{type:'number',min:0,max:60,value:m.delay??2,style:'width:70px',on:{change:e=>U({delay:+e.target.value})}})),
+   h('button',{cls:'btn sm red',on:{click:()=>save(()=>db.doc('messages/'+m.id).delete(),'Mensagem excluída')}},'Excluir')))}
+async function swap(list,i,j){if(j<0||j>=list.length)return;const a=list[i],b=list[j];
+ const pa=list.map((p,k)=>k);await save(async()=>{await Promise.all(list.map((p,k)=>{const np=k===i?j:k===j?i:k;return(p.pos||0)===np+1?null:db.doc('photos/'+p.id).update({pos:np+1})}))},'Ordem salva ✓')}
+async function delPhoto(p){if(!confirm('Excluir esta foto e suas mensagens?'))return;await save(async()=>{await Promise.all(msgs.filter(m=>m.photo===p.id).map(m=>db.doc('messages/'+m.id).delete()));await db.doc('photos/'+p.id).delete();try{await assets.delete(p.asset)}catch(e){}})}
+
+const API=(()=>{const S={config:{},photos:{},messages:{}},L={};
+ const notify=c=>(L[c]||[]).forEach(f=>f());
+ const J=async(u,o={})=>{const r=await fetch(u,{credentials:'same-origin',...o,headers:o.body&&!(o.body instanceof FormData)?{'Content-Type':'application/json'}:{}});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('Erro '+r.status));return j};
+ const snap=(c,id)=>({id,exists:id in S[c],data:()=>S[c][id]});
+ const listen=(c,fn)=>{(L[c]=L[c]||[]).push(fn);fn()};
+ const ref=(c,id)=>({id,onSnapshot:n=>listen(c,()=>n(snap(c,id))),
+  set:async d=>{await J(`/api/doc/${c}/${id}`,{method:'PUT',body:JSON.stringify(d)});S[c][id]=d;notify(c)},
+  update:async d=>{const r=await J(`/api/doc/${c}/${id}`,{method:'PATCH',body:JSON.stringify(d)});S[c][id]=r;notify(c)},
+  delete:async()=>{await J(`/api/doc/${c}/${id}`,{method:'DELETE'});delete S[c][id];notify(c)}});
+ return{
+  me:async()=>{try{return(await J('api/me')).admin}catch{return false}},
+  load:async()=>{try{Object.assign(S,await J('api/state'))}catch(e){const r=await fetch('data.json');if(!r.ok)throw e;Object.assign(S,await r.json());BLOB='media/';STATIC=true;const l=document.querySelector('#login');if(l)l.style.display='none'}},
+  login:pw=>J('/api/login',{method:'POST',body:JSON.stringify({password:pw})}),
+  db:{doc:p=>{const[c,id]=p.split('/');return ref(c,id)},
+   collection:c=>({doc:id=>ref(c,id),onSnapshot:n=>listen(c,()=>n({docs:Object.keys(S[c]).map(k=>snap(c,k))}))})},
+  assets:{upload:async b=>{const fd=new FormData();fd.append('file',b,b.name||(b.type==='image/jpeg'?'x.jpg':'file'));return J('/api/upload',{method:'POST',body:fd})},
+   delete:id=>J('/api/upload/'+id,{method:'DELETE'})}}})();
+$('#login').onclick=async e=>{e.preventDefault();if(isOwner)return openAdmin();const pw=prompt('Senha do administrador:');if(!pw)return;
+ try{await API.login(pw);isOwner=true;$('#admBtn').style.display='';onData();openAdmin()}catch(x){alert(x.message)}};
+applyCfg();boot();
+</script></body></html>

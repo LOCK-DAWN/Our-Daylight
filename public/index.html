@@ -86,10 +86,11 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clea
 const PHRASES=["Se eu pudesse escolher novamente, ainda escolheria você.","Entre tantos caminhos, o meu favorito sempre será aquele que me leva até você.","Você transformou momentos comuns nas minhas lembranças favoritas.","Não preciso de um mundo perfeito, só de uma vida na qual você esteja presente.","Se existe um lugar onde quero ficar para sempre, é ao seu lado.","Com você, até o silêncio parece uma conversa que eu quero continuar.","Acho que já estávamos ligados por um fio invisível muito antes de nos encontrarmos.","Você chegou e a minha vida inteira passou a ter mais luz.","Contigo, cada dia comum ganha cor de amanhecer.","Eu não sabia que podia sentir tanta paz até aprender o seu abraço.","Os pequenos gestos seus são os meus maiores encantos.","Nós dois somos a história que eu mais gosto de contar.","Eu te escolheria em qualquer versão do tempo.","Você é o meu lugar seguro, a minha melhor notícia, o meu dia mais claro.","Que sorte a minha ter encontrado você bem a tempo.","Do jeito mais simples e verdadeiro: eu sou feliz com você.","Há coisas que só fazem sentido quando você está por perto.","Você é a minha favorita em todas as palavras que sei dizer.","Se o amor tem uma cor, a minha é a luz que você deixa onde passa.","Quero tantos capítulos com você que nenhum álbum vai dar conta.","Eu te encontrei e, de repente, o futuro virou a parte que eu mais espero.","Teu sorriso é o meu amanhecer particular.","Foi te vendo rir que aprendi o que é felicidade sem esforço.","Nada me parece impossível quando a sua mão está na minha."];
 const DEF={title:'Our Daylight',interval:8,auto:true,order:'manual',closing:'De todas as histórias que a vida poderia me proporcionar, a minha favorita é aquela que estou construindo com você. E se depender de mim, ainda teremos milhares de fotografias, lembranças e capítulos pela frente. Eu te amo!',music:'',dates:[],intro1:'Para a minha pessoa favorita...',intro2:'Existem momentos que eu gostaria de viver mil vezes. Alguns deles estão aqui.'};
 let db,assets,isOwner=false,cfg={...DEF},photos=[],msgs=[],ready=false,started=false;
-const photoUrl=p=>'/_blob/'+p.asset;
+let BLOB='/_blob/',STATIC=false;
+const photoUrl=p=>BLOB+p.asset;
 // ---------- data ----------
 function applyCfg(){document.title=cfg.title;$('#ttl').textContent=cfg.title;$('#i1').textContent=cfg.intro1;$('#i2').textContent=cfg.intro2;$('#endTxt').textContent=cfg.closing;
- const a=$('#aud');if(cfg.music){const s='/_blob/'+cfg.music;if(!a.src.endsWith(s))a.src=s}else a.removeAttribute('src');$('#mus').style.opacity=cfg.music?1:.35}
+ const a=$('#aud');if(cfg.music){const s=BLOB+cfg.music;if(!a.src.endsWith(s))a.src=s}else a.removeAttribute('src');$('#mus').style.opacity=cfg.music?1:.35}
 function visible(){let l=photos.filter(p=>!p.hidden);return l.sort((a,b)=>(a.album||'').localeCompare(b.album||'')||(a.pos||0)-(b.pos||0))}
 async function boot(){
  isOwner=await API.me();
@@ -250,8 +251,8 @@ const API=(()=>{const S={config:{},photos:{},messages:{}},L={};
   update:async d=>{const r=await J(`/api/doc/${c}/${id}`,{method:'PATCH',body:JSON.stringify(d)});S[c][id]=r;notify(c)},
   delete:async()=>{await J(`/api/doc/${c}/${id}`,{method:'DELETE'});delete S[c][id];notify(c)}});
  return{
-  me:async()=>{try{return(await J('/api/me')).admin}catch{return false}},
-  load:async()=>{Object.assign(S,await J('/api/state'))},
+  me:async()=>{try{return(await J('api/me')).admin}catch{return false}},
+  load:async()=>{try{Object.assign(S,await J('api/state'))}catch(e){const r=await fetch('data.json');if(!r.ok)throw e;Object.assign(S,await r.json());BLOB='media/';STATIC=true;const l=document.querySelector('#login');if(l)l.style.display='none'}},
   login:pw=>J('/api/login',{method:'POST',body:JSON.stringify({password:pw})}),
   db:{doc:p=>{const[c,id]=p.split('/');return ref(c,id)},
    collection:c=>({doc:id=>ref(c,id),onSnapshot:n=>listen(c,()=>n({docs:Object.keys(S[c]).map(k=>snap(c,k))}))})},

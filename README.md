@@ -33,3 +33,13 @@ Envie pelo painel um arquivo de áudio que você tenha direito de usar (por exem
 ## Estrutura
 - `server.js` — API, login, banco SQLite e uploads
 - `public/index.html` — site e painel administrativo
+
+## Publicar no GitHub Pages (site estático)
+
+O Pages não roda servidor, então o painel continua **só no seu computador**. O fluxo é:
+1. `npm start`, edite tudo em http://localhost:3000 (admin ✦).
+2. Pare o servidor e rode `npm run export`: isso cria a pasta `docs/` com o site pronto (fotos ocultas ficam de fora).
+3. `git add . && git commit -m "atualiza" && git push`
+4. No GitHub: Settings → Pages → Source: *Deploy from a branch* → Branch `main`, pasta `/docs`.
+
+Cuidados: o Pages gratuito exige repositório **público** (as fotos ficam acessíveis a quem achar o repositório); limite de ~1 GB no site e 100 MB por arquivo. Para mudar algo, repita os passos 1 a 3.
